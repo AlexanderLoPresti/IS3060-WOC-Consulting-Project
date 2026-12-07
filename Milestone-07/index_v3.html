@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prepare retail purchases and refund requests with Maple & Main. Browse products, check return requirements, and review processing times.">
+  <title>Purchases &amp; Refunds | Maple &amp; Main</title>
+
+  <!-- Bootstrap provides the responsive grid, navigation, and utility classes. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous">
+
+  <!-- Custom styles stay in this file so there is no separate stylesheet. -->
+  <style>
+    :root {
+      --ink: #203d35;
+      --muted: #576660;
+      --paper: #faf8f3;
+      --line: #dce3dc;
+      --sage: #e9f0e7;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--ink); }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { line-height: 1.7; }
+    a { color: var(--ink); text-underline-offset: 4px; }
+    a:hover { color: #356c56; }
+    section, footer { scroll-margin-top: 4.5rem; }
+    :focus-visible { outline: 3px solid #a65a16; outline-offset: 4px; }
+    .skip-link { z-index: 1100; }
+    .text-muted-custom { color: var(--muted); }
+    .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .16em; }
+    .section-space { padding-block: 4.5rem; }
+
+    /* FINAL POLISH: slimmer navigation with horizontal links and mobile wrapping. */
+    .navbar { background: #fff; border-bottom: 1px solid var(--line); }
+    .navbar-brand { color: var(--ink); font-family: Georgia, serif; font-weight: 700; font-size: 1.1rem; padding-block: 0; }
+    .brand-mark {
+      display: inline-grid; place-items: center;
+      width: 28px; height: 28px; margin-right: .4rem;
+      background: var(--ink); color: #fff; border-radius: 50%;
+      font-family: Georgia, serif; font-size: .9rem;
+    }
+    .navbar-toggler { min-width: 44px; min-height: 40px; padding: .2rem .45rem; }
+    .nav-link { color: var(--ink); font-weight: 500; font-size: .9rem; white-space: nowrap; }
+    .navbar .nav-link { display: flex; align-items: center; min-height: 44px; padding: .35rem .5rem; }
+    .nav-link:hover { text-decoration: underline; }
+
+    /* Hero typography and the customer preparation card. */
+    .hero { padding-block: 5rem; }
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+      line-height: 1.08; letter-spacing: -.04em;
+    }
+    .hero h1 em { color: #53745d; font-weight: 400; }
+    .hero .lead { max-width: 35rem; }
+    .btn-brand {
+      --bs-btn-color: #fff; --bs-btn-bg: #203d35;
+      --bs-btn-border-color: #203d35;
+      --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #31594a;
+      --bs-btn-hover-border-color: #31594a;
+      --bs-btn-active-color: #fff; --bs-btn-active-bg: #183027;
+      --bs-btn-active-border-color: #183027;
+      padding: .8rem 1.25rem;
+    }
+    .receipt-card { background: var(--sage); border: 1px solid #d3dfd0; border-radius: 1rem; }
+    .receipt-card li { padding-block: .8rem; border-bottom: 1px solid #cbd8c8; }
+    .receipt-card li:last-child { border-bottom: 0; }
+    .item-number { display: inline-block; width: 2rem; color: #52664f; font-size: .85rem; }
+
+    /* Process cards stack on small screens using Bootstrap columns. */
+    .about-section { background: #fff; border-block: 1px solid var(--line); }
+    .process-card { height: 100%; padding: 2rem; border: 1px solid var(--line); border-radius: .75rem; }
+    .process-card ol { padding-left: 1.25rem; margin-bottom: 0; }
+    .process-card li + li { margin-top: .8rem; }
+    .step-label { color: #526b58; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+    .notice { background: #fff4df; border-left: 4px solid #a66d27; border-radius: .25rem; }
+    .info-card { height: 100%; background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: 1.75rem; }
+    .time-estimate { font-family: Georgia, serif; font-size: 1.8rem; }
+
+    /* NEW V2: responsive product pictures, form panels, and local photo previews. */
+    .product-card { height: 100%; background: #fff; border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+    .product-photo { width: 100%; height: 240px; object-fit: cover; background: var(--sage); }
+    .feature-tag { display: inline-block; padding: .3rem .65rem; background: var(--sage); border-radius: 2rem; font-size: .75rem; font-weight: 700; }
+    .form-panel { background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: 1.5rem; }
+    .form-label, legend { font-weight: 600; }
+    .form-control, .form-select { min-width: 0; }
+    .form-text { color: var(--muted); }
+    /* FINAL POLISH: stars mark required fields; counts make text limits visible. */
+    .required-mark { color: #b42318; font-weight: 700; }
+    .field-counter { margin-top: .35rem; margin-bottom: 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+    .field-counter.is-short { color: #b42318; }
+    .preview-photo { width: 120px; height: 120px; object-fit: contain; background: var(--sage); border-radius: .5rem; }
+    .request-summary { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--sage); padding: 1rem; border-radius: .5rem; }
+    .feedback { color: #88451d; font-weight: 600; }
+    .feedback:empty { display: none; }
+    [hidden] { display: none !important; }
+
+    /* Contact links and the footer use a contrasting background. */
+    footer { background: var(--ink); color: #fff; }
+    footer a { color: #fff; overflow-wrap: anywhere; }
+    footer a:hover { color: #d5e7cd; }
+    footer .subtle { color: #d1ddd5; }
+    footer hr { border-color: #adc2b6; }
+
+    @media (max-width: 767.98px) {
+      .hero, .section-space { padding-block: 3rem; }
+      .process-card { padding: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- A keyboard-accessible link lets visitors skip repeated navigation. -->
+  <a class="skip-link visually-hidden-focusable position-fixed top-0 start-0 bg-white p-3"
+     href="#main-content">Skip to main content</a>
+
+  <!-- Draft 1 links retained; NEW V2 links open the order and return tools. -->
+  <nav class="navbar navbar-expand-md sticky-top py-1" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">M</span>Maple &amp; Main
+      </a>
+      <button class="navbar-toggler" type="button"
+              data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false"
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav flex-row flex-wrap align-items-center ms-md-auto gap-1 pt-1 pt-md-0">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#shop">Purchases</a></li>
+          <li class="nav-item"><a class="nav-link" href="#returns">Refunds</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- 2. Hero: introduces the retailer and its basic customer process. -->
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <p class="eyebrow mb-3">EVERYDAY GOODS. EVERYDAY SUPPORT.</p>
+            <h1 id="hero-title" class="mb-4">Purchases &amp;<br><em>refunds, explained.</em></h1>
+            <p class="lead text-muted-custom mb-4">
+              Maple &amp; Main brings useful, thoughtfully chosen home goods to your
+              everyday life. Find out how we process your purchase, send shipping
+              updates, and help you return an eligible item for a refund.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-4">
+              <a class="btn btn-brand" href="#shop">Browse product pictures</a>
+              <a class="fw-semibold" href="#updates">Current information <span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <aside class="receipt-card p-4 p-md-5" aria-labelledby="receipt-title">
+              <p class="eyebrow mb-3">BEFORE YOU CONTACT US</p>
+              <h2 id="receipt-title" class="h4 mb-3">Keep your receipt handy.</h2>
+              <p class="text-muted-custom">Our support team will ask for these details when reviewing your request.</p>
+              <ul class="list-unstyled mb-0">
+                <li><span class="item-number" aria-hidden="true">01</span> Your order or receipt number</li>
+                <li><span class="item-number" aria-hidden="true">02</span> The item name and quantity</li>
+                <li><span class="item-number" aria-hidden="true">03</span> Your name and email address</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW V2 FEATURE 1: pictures identify items and select them in either form.
+         Shared item data reduces repeated typing and mismatched product names. -->
+    <section id="shop" class="section-space pt-0" aria-labelledby="shop-title">
+      <div class="container">
+        <span class="feature-tag mb-3">NEW: PRODUCT PICTURES &amp; ORDER BUILDER</span>
+        <h2 id="shop-title" class="display-6 fw-semibold">Find the right item</h2>
+        <p class="text-muted-custom">Choose an item by its picture to prepare a purchase order or start a return. Products and prices are examples.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="product-card" data-product="MM-MUG01" data-cents="1800">
+              <img class="product-photo" src="https://images.unsplash.com/photo-1551993005-75c4131b6bd8?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                   alt="White ceramic mug" width="800" height="600" loading="lazy">
+              <div class="p-4">
+                <h3 class="h5">Everyday Ceramic Mug</h3>
+                <p class="mb-2">$18.00 <span class="small text-muted-custom">/ MM-MUG01</span></p>
+                <p class="small text-muted-custom">A simple mug for your daily coffee or tea.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-brand btn-sm" data-pick="order">Choose for order</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" data-pick="return">Return this item</button>
+                </div>
+                <a class="small d-inline-block mt-3" href="https://unsplash.com/photos/white-ceramic-mug-k26bp1f-c3w" target="_blank" rel="noopener noreferrer">Photo: Ksenia Makagonova</a>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="product-card" data-product="MM-LAMP01" data-cents="4800">
+              <img class="product-photo" src="https://images.unsplash.com/photo-1563740585252-c314f8f00f2c?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                   alt="White table lamp with a lampshade" width="800" height="600" loading="lazy">
+              <div class="p-4">
+                <h3 class="h5">Classic Table Lamp</h3>
+                <p class="mb-2">$48.00 <span class="small text-muted-custom">/ MM-LAMP01</span></p>
+                <p class="small text-muted-custom">A soft accent for a bedside table or reading corner.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-brand btn-sm" data-pick="order">Choose for order</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" data-pick="return">Return this item</button>
+                </div>
+                <a class="small d-inline-block mt-3" href="https://unsplash.com/photos/white-table-lamp-THVR0Ie-qgk" target="_blank" rel="noopener noreferrer">Photo: Andy Vult</a>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="product-card" data-product="MM-CHAIR01" data-cents="12900">
+              <img class="product-photo" src="https://images.unsplash.com/photo-1567538096621-38d2284b23ff?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                   alt="Tufted beige accent chair" width="800" height="600" loading="lazy">
+              <div class="p-4">
+                <h3 class="h5">Cozy Accent Chair</h3>
+                <p class="mb-2">$129.00 <span class="small text-muted-custom">/ MM-CHAIR01</span></p>
+                <p class="small text-muted-custom">An inviting seat for a comfortable everyday space.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-brand btn-sm" data-pick="order">Choose for order</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" data-pick="return">Return this item</button>
+                </div>
+                <a class="small d-inline-block mt-3" href="https://unsplash.com/photos/tufted-beige-sofa-chair-wLaus9bLmGQ" target="_blank" rel="noopener noreferrer">Photo: Daniil Silantev</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- NEW V2: calculates a purchase subtotal and downloads an order draft. -->
+        <div class="form-panel mt-4">
+          <h3 class="h4">Prepare a purchase order</h3>
+          <p class="text-muted-custom">Create a summary for one product at a time. This demo does not place orders or collect payment.</p>
+          <form id="orderForm">
+            <!-- FINAL POLISH: native required attributes and visible markers agree. -->
+            <p class="form-text mb-3">Fields marked <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-6">
+                <label class="form-label" for="orderProduct">Product <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="orderProduct" class="form-select" required><option value="">Choose a product</option></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" for="orderQuantity">Quantity <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="orderQuantity" class="form-control" type="number" min="1" max="10" step="1" value="1" required>
+              </div>
+              <div class="col-md-4">
+                <button class="btn btn-brand w-100" type="submit">Prepare purchase summary</button>
+              </div>
+            </div>
+            <p class="mt-3 mb-1 fw-semibold" aria-live="polite">Item subtotal: <output id="orderTotal">$0.00</output></p>
+            <p class="small text-muted-custom">USD. Tax and shipping are not included; payment and stock still require staff verification.</p>
+          </form>
+          <div id="orderResult" hidden>
+            <p role="status">Purchase summary prepared. No order has been placed.</p>
+            <pre id="orderSummary" class="request-summary"></pre>
+            <button id="downloadOrder" class="btn btn-outline-dark" type="button">Download purchase summary (.txt)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. About: Draft 1's customer information and manual workflow retained. -->
+    <section id="about" class="about-section section-space" aria-labelledby="about-title">
+      <div class="container">
+        <p class="eyebrow mb-2">FROM PURCHASE TO FOLLOW-UP</p>
+        <h2 id="about-title" class="display-6 fw-semibold mb-3">About the Process</h2>
+        <p class="text-muted-custom mb-4 col-lg-9">
+          This process helps customers purchase retail items and request refunds
+          for eligible returns. Customers can review their purchase details and
+          prepare the evidence needed for a refund review. Our team checks orders
+          and return requests manually, sends updates by email, and issues refunds
+          after receiving and inspecting approved returns.
+        </p>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <article class="process-card">
+              <p class="step-label mb-2">01 / ORDERS</p>
+              <h3 class="h4 mb-4">From checkout to your door</h3>
+              <ol>
+                <li><strong>Place your order.</strong> Complete checkout and keep the confirmation email with your order number.</li>
+                <li><strong>Wait for review.</strong> Staff check payment and stock availability before preparing your items.</li>
+                <li><strong>Receive a shipping email.</strong> We send tracking information after dispatch. Contact support if you need an update before then.</li>
+              </ol>
+            </article>
+          </div>
+          <div class="col-md-6">
+            <article class="process-card">
+              <p class="step-label mb-2">02 / RETURNS &amp; REFUNDS</p>
+              <h3 class="h4 mb-4">When something is not quite right</h3>
+              <ol>
+                <li><strong>Prepare a request, then email support.</strong> Include your order number, name, email address, item, quantity, and reason for the return. The new form below also collects your receipt and item photo.</li>
+                <li><strong>Wait for approval.</strong> Staff locate your original purchase and check return eligibility before emailing instructions.</li>
+                <li><strong>Send the approved return.</strong> Include a paper note with your name and order number again. You can print the prepared summary to reuse these details. We inspect the item before issuing a refund.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+        <div class="notice p-4 mt-4">
+          <h3 class="h6 fw-bold">Why there is a wait &mdash; and repeated information</h3>
+          <p class="mb-0">
+            Orders and returns are kept in separate records. Staff manually match
+            each request to the original purchase, which slows processing. You
+            must provide some details again even though you already entered them
+            at checkout. Updates are sent by email rather than shown instantly.
+            The new tools help prepare consistent information together; staff still verify each request.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Current information: example store estimates and return guidelines. -->
+    <section id="updates" class="section-space" aria-labelledby="updates-title">
+      <div class="container">
+        <p class="eyebrow mb-2">WHAT TO EXPECT</p>
+        <h2 id="updates-title" class="display-6 fw-semibold mb-3">Current Information</h2>
+        <p class="text-muted-custom mb-4">Please allow time for manual review. Business days are Monday through Friday, excluding holidays.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Order processing</h3>
+              <p class="time-estimate mb-2">2&ndash;3 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time before dispatch. Shipping transit time is additional and depends on your delivery location.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Return request review</h3>
+              <p class="time-estimate mb-2">3&ndash;5 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time for an email response. Wait for approval and return instructions before sending your item.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Refund processing</h3>
+              <p class="time-estimate mb-2">5&ndash;7 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time to issue a refund after receiving and inspecting an approved return. Your bank may need additional time.</p>
+            </article>
+          </div>
+        </div>
+        <p class="mt-4 mb-0 text-muted-custom">
+          <strong>Return guidelines:</strong> Request a return within 30 days of
+          delivery. Items must be unused, in their original packaging, and
+          accompanied by proof of purchase. For damaged or incorrect items,
+          contact support for instructions.
+        </p>
+      </div>
+    </section>
+
+    <!-- NEW V2 FEATURE 2: stronger return requirements, evidence checks,
+         and a request summary reduce incomplete requests and clarification emails. -->
+    <section id="returns" class="section-space about-section" aria-labelledby="return-title">
+      <div class="container">
+        <span class="feature-tag mb-3">NEW: RETURN REQUIREMENTS &amp; ELIGIBILITY CHECK</span>
+        <h2 id="return-title" class="display-6 fw-semibold">Prepare a return for refund review</h2>
+        <p class="text-muted-custom">Collect the details needed to request a refund, check them here, and download a summary for customer care. Staff must verify the purchase, approve the return, and inspect the item before issuing a refund.</p>
+        <div class="notice p-4 mb-4">
+          <h3 class="h5">Stricter requirements for standard returns</h3>
+          <ul class="mb-2">
+            <li>The original 30-day window, unused condition, and original packaging rules still apply.</li>
+            <li><strong>New:</strong> Include all original tags and accessories.</li>
+            <li><strong>New:</strong> Provide a receipt, a clear item-condition photo, and a written explanation of at least 20 characters.</li>
+            <li><strong>New:</strong> State the delivery date and original quantity; the return quantity cannot exceed the quantity purchased.</li>
+          </ul>
+          <p class="mb-0"><strong>Damaged or incorrect item?</strong> Choose that reason below for support review. The standard condition, packaging, and 30-day checks will not block that request; staff will decide the next step.</p>
+        </div>
+
+        <form id="returnForm" class="form-panel">
+          <p class="small text-muted-custom">Fields marked <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required. Selected files stay in your browser and are not uploaded.</p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="customerName">Full name <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="customerName" class="form-control" autocomplete="name" maxlength="80" aria-describedby="nameCount" required>
+              <p id="nameCount" class="field-counter">0 / 80 characters</p>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="customerEmail">Purchase email address <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="customerEmail" class="form-control" type="email" autocomplete="email" maxlength="120" aria-describedby="emailCount" required>
+              <p id="emailCount" class="field-counter">0 / 120 characters</p>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="orderNumber">Order or receipt number <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="orderNumber" class="form-control" minlength="4" maxlength="30" placeholder="For example, MM-123456" aria-describedby="orderNumberCount" required>
+              <p id="orderNumberCount" class="field-counter">0 / 30 characters · 4 minimum</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="returnProduct">Product to return <span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="returnProduct" class="form-select" required><option value="">Choose a product</option></select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" for="purchasedQuantity">Purchased quantity <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="purchasedQuantity" class="form-control" type="number" min="1" max="99" step="1" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" for="returnQuantity">Return quantity <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="returnQuantity" class="form-control" type="number" min="1" max="99" step="1" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" for="deliveryDate">Delivery date <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="deliveryDate" class="form-control" type="date" min="2000-01-01" required>
+            </div>
+            <div class="col-12" id="selectedProduct" hidden>
+              <img id="selectedProductPhoto" class="preview-photo" alt="">
+              <span id="selectedProductName" class="ms-2 fw-semibold"></span>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="returnReason">Reason for return <span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="returnReason" class="form-select" aria-describedby="reasonHelp" required>
+                <option value="">Choose a reason</option>
+                <option value="changed">Changed my mind</option>
+                <option value="unsuitable">Item does not suit my needs</option>
+                <option value="damaged">Damaged on arrival — support review</option>
+                <option value="incorrect">Incorrect item received — support review</option>
+              </select>
+              <p id="reasonHelp" class="form-text">Standard returns must meet all requirements below.</p>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label" for="returnDetails">Explain the reason <span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="returnDetails" class="form-control" rows="3" minlength="20" maxlength="1000" aria-describedby="detailsHelp detailsCount" required></textarea>
+              <p id="detailsHelp" class="form-text mb-1">At least 20 characters, excluding surrounding spaces; maximum 1,000. For an incorrect item, describe what arrived instead.</p>
+              <p id="detailsCount" class="field-counter">0 words · 0 / 1,000 characters · 20 minimum</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="receiptFile">Receipt or proof of purchase <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="receiptFile" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="receiptHelp" required>
+              <p id="receiptHelp" class="form-text">PDF, JPG, or PNG; maximum 5 MB. The receipt should show the order number and purchased items.</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="itemPhoto">Photo of the item being returned <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="itemPhoto" class="form-control" type="file" accept=".jpg,.jpeg,.png" aria-describedby="photoHelp" required>
+              <p id="photoHelp" class="form-text">JPG or PNG; maximum 5 MB. Show the whole item and any damage clearly.</p>
+              <img id="photoPreview" class="preview-photo" alt="Preview of your selected item-condition photo" hidden>
+            </div>
+          </div>
+
+          <fieldset id="standardConditions" class="mt-4">
+            <legend class="h6">Confirm standard return eligibility</legend>
+            <div class="form-check mb-2"><input id="unused" class="form-check-input" type="checkbox" required><label class="form-check-label" for="unused">The item is unused and in its original condition. <span class="required-mark" aria-hidden="true">*</span></label></div>
+            <div class="form-check mb-2"><input id="packaging" class="form-check-input" type="checkbox" required><label class="form-check-label" for="packaging">I have the original packaging. <span class="required-mark" aria-hidden="true">*</span></label></div>
+            <div class="form-check mb-2"><input id="complete" class="form-check-input" type="checkbox" required><label class="form-check-label" for="complete">All original tags and accessories are included. <span class="required-mark" aria-hidden="true">*</span></label></div>
+          </fieldset>
+          <div class="form-check mt-3">
+            <input id="confirmDetails" class="form-check-input" type="checkbox" required>
+            <label class="form-check-label" for="confirmDetails">The details are accurate. I will wait for written approval before shipping the item. <span class="required-mark" aria-hidden="true">*</span></label>
+          </div>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <button class="btn btn-brand" type="submit">Check and prepare refund request</button>
+            <button class="btn btn-outline-dark" type="reset">Clear form</button>
+          </div>
+          <p id="returnFeedback" class="feedback mt-3 mb-0" role="status" aria-live="polite"></p>
+          <div id="returnResult" class="mt-4" hidden>
+            <h3 class="h5">Request prepared for refund review</h3>
+            <p>No request has been sent and no return has been approved. The text summary contains filenames only; attach the original receipt and photo separately when contacting support.</p>
+            <pre id="returnSummary" class="request-summary"></pre>
+            <button id="downloadReturn" class="btn btn-outline-dark" type="button">Download refund request (.txt)</button>
+          </div>
+        </form>
+        <noscript><p class="notice p-3 mt-3">Enable JavaScript to use the order builder, photo preview, and return checks. You can still read the process and contact customer care.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Contact and footer: example contact details for this fictional store. -->
+  <footer id="contact" class="pt-5 pb-4" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <div class="col-md-6">
+          <p class="eyebrow subtle mb-2">WE ARE HERE TO HELP</p>
+          <h2 id="contact-title" class="h3">Contact customer care</h2>
+          <p class="subtle mb-0">Have your order number ready so we can locate your purchase.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a class="fw-semibold" href="mailto:support@mapleandmain.example">support@mapleandmain.example</a>
+          <p class="subtle mt-2 mb-0">Monday&ndash;Friday, 9 a.m.&ndash;5 p.m. Mountain Time</p>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2 small">
+        <p class="mb-0">&copy; <span id="year">2026</span> Maple &amp; Main</p>
+        <a href="#home">Back to top <span aria-hidden="true">&uarr;</span></a>
+      </div>
+      <p class="small subtle mt-3 mb-0">Classroom demonstration. Fictional retailer; contact details, policies, and processing times are examples.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap's client-side bundle enables the mobile navigation menu. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+          crossorigin="anonymous"></script>
+
+  <!-- 6. Client-side JavaScript: update the year and close mobile navigation. -->
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const navigation = document.getElementById("mainNav");
+    const menuButton = document.querySelector(".navbar-toggler");
+
+    navigation.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (window.bootstrap && navigation.classList.contains("show")) {
+          bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false }).hide();
+          menuButton.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    /* NEW V2: validation helpers. These check completeness, not authenticity.
+       Only staff can verify an order, approve a return, or issue a refund. */
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+    function todayISO() {
+      const now = new Date();
+      return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")].join("-");
+    }
+
+    // Compare calendar dates without daylight-saving or timezone shifts.
+    function calendarDay(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+          date.getUTCDate() !== day) return NaN;
+      return date.getTime() / 86400000;
+    }
+
+    function supportReview(reason) {
+      return reason === "damaged" || reason === "incorrect";
+    }
+
+    function fileProblem(file, photoOnly) {
+      const types = photoOnly ? ["image/jpeg", "image/png"] :
+        ["application/pdf", "image/jpeg", "image/png"];
+      if (!file) return "Please select the required file.";
+      if (!types.includes(file.type)) return photoOnly ?
+        "Choose a JPG or PNG image." : "Choose a PDF, JPG, or PNG receipt.";
+      if (file.size === 0 || file.size > MAX_FILE_BYTES)
+        return "Choose a nonempty file no larger than 5 MB.";
+      return "";
+    }
+
+    function returnProblem(data, today) {
+      const problem = (field, message) => ({ field, message });
+      if (!data.customerName.trim()) return problem("customerName", "Enter your name.");
+      if (data.orderNumber.trim().length < 4)
+        return problem("orderNumber", "Enter an order or receipt number of at least 4 characters.");
+      if (!Number.isInteger(data.purchasedQuantity) || data.purchasedQuantity < 1 || data.purchasedQuantity > 99)
+        return problem("purchasedQuantity", "Enter a whole purchased quantity from 1 to 99.");
+      if (!Number.isInteger(data.returnQuantity) || data.returnQuantity < 1 || data.returnQuantity > data.purchasedQuantity)
+        return problem("returnQuantity", "Return quantity must be a whole number between 1 and the quantity purchased.");
+      const age = calendarDay(today) - calendarDay(data.deliveryDate);
+      if (!Number.isFinite(age) || age < 0)
+        return problem("deliveryDate", "Enter a valid delivery date that is not in the future.");
+      if (!supportReview(data.returnReason) && age > 30)
+        return problem("deliveryDate", "Standard returns must be requested within 30 days of delivery. Contact customer care for help.");
+      if (data.returnDetails.trim().length < 20)
+        return problem("returnDetails", "Explain the reason using at least 20 characters, excluding surrounding spaces.");
+      const receiptError = fileProblem(data.receiptFile, false);
+      if (receiptError) return problem("receiptFile", receiptError);
+      const photoError = fileProblem(data.itemPhoto, true);
+      if (photoError) return problem("itemPhoto", photoError);
+      if (!data.photoReady) return problem("itemPhoto", "Wait for a readable photo preview, or choose another JPG or PNG.");
+      if (!supportReview(data.returnReason)) {
+        for (const field of ["unused", "packaging", "complete"]) {
+          if (!data[field]) return problem(field, "Confirm this requirement for a standard return.");
+        }
+      }
+      if (!data.confirmDetails) return problem("confirmDetails", "Confirm the details and wait for written approval.");
+      return null;
+    }
+
+    /* NEW V2: UI wiring. One catalog supplies both forms, preventing retyping. */
+    const byId = (id) => document.getElementById(id);
+    /* FINAL POLISH: live counts for typed fields. Word count is guidance only;
+       the existing explanation requirement remains at least 20 characters. */
+    const textCounters = [
+      { field: "customerName", output: "nameCount" },
+      { field: "customerEmail", output: "emailCount" },
+      { field: "orderNumber", output: "orderNumberCount" },
+      { field: "returnDetails", output: "detailsCount", words: true }
+    ];
+
+    function updateTextCounter(config) {
+      const input = byId(config.field);
+      const counter = byId(config.output);
+      const text = input.value;
+      const trimmed = text.trim();
+      const parts = [];
+      if (config.words) {
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        parts.push(`${words} ${words === 1 ? "word" : "words"}`);
+      }
+      parts.push(`${text.length} / ${input.maxLength.toLocaleString("en-US")} characters`);
+      if (input.minLength > 0) {
+        parts.push(trimmed.length >= input.minLength ? "minimum met" :
+          `${input.minLength} minimum (${input.minLength - trimmed.length} more needed)`);
+      }
+      counter.textContent = parts.join(" · ");
+      counter.classList.toggle("is-short", text.length > 0 && trimmed.length < input.minLength);
+    }
+
+    function refreshTextCounters() { textCounters.forEach(updateTextCounter); }
+    textCounters.forEach((config) => {
+      byId(config.field).addEventListener("input", () => updateTextCounter(config));
+    });
+    refreshTextCounters();
+
+    const money = (cents) => new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD"
+    }).format(cents / 100);
+    const catalog = new Map();
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const id = card.dataset.product;
+      const item = { name: card.querySelector("h3").textContent,
+        cents: Number(card.dataset.cents), photo: card.querySelector("img").src,
+        alt: card.querySelector("img").alt };
+      catalog.set(id, item);
+      for (const selectId of ["orderProduct", "returnProduct"])
+        byId(selectId).add(new Option(`${item.name} (${id})`, id));
+      card.querySelectorAll("[data-pick]").forEach((button) => {
+        button.setAttribute("aria-label", `${button.textContent}: ${item.name}`);
+        button.addEventListener("click", () => {
+          const select = byId(button.dataset.pick === "order" ? "orderProduct" : "returnProduct");
+          select.value = id;
+          select.dispatchEvent(new Event("input", { bubbles: true }));
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          select.scrollIntoView({ block: "center" });
+          select.focus({ preventScroll: true });
+        });
+      });
+    });
+
+    function downloadText(filename, text) {
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // NEW V2: live subtotal and a downloadable draft; no payment or order submission.
+    function updateOrder() {
+      const item = catalog.get(byId("orderProduct").value);
+      const quantity = Number(byId("orderQuantity").value);
+      const valid = item && Number.isInteger(quantity) && quantity >= 1 && quantity <= 10;
+      byId("orderTotal").textContent = valid ? money(item.cents * quantity) : "$0.00";
+      byId("orderResult").hidden = true;
+      byId("orderSummary").textContent = "";
+    }
+    byId("orderForm").addEventListener("input", updateOrder);
+    byId("orderForm").addEventListener("change", updateOrder);
+    byId("orderForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = byId("orderProduct").value;
+      const item = catalog.get(id);
+      const quantity = Number(byId("orderQuantity").value);
+      if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) return;
+      byId("orderSummary").textContent = [
+        "MAPLE & MAIN — PURCHASE REQUEST DRAFT", "No order has been placed.",
+        `Product: ${item.name}`, `Item code: ${id}`, `Quantity: ${quantity}`,
+        `Unit price: ${money(item.cents)}`, `Item subtotal: ${money(item.cents * quantity)}`,
+        "Currency: USD. Tax and shipping are additional.",
+        "Staff must verify stock and payment before processing an actual order.",
+        "Estimated processing after purchase: 2–3 business days before dispatch."
+      ].join("\n");
+      byId("orderResult").hidden = false;
+    });
+    byId("downloadOrder").addEventListener("click", () =>
+      downloadText("maple-and-main-purchase-request.txt", byId("orderSummary").textContent));
+
+    const returnForm = byId("returnForm");
+    const photoPreview = byId("photoPreview");
+    let photoURL = "";
+    let photoReady = false;
+
+    function invalidateReturn() {
+      byId("returnResult").hidden = true;
+      byId("returnSummary").textContent = "";
+      byId("returnFeedback").textContent = "";
+      Array.from(returnForm.elements).forEach((control) => {
+        if (control.setCustomValidity) control.setCustomValidity("");
+      });
+    }
+    returnForm.addEventListener("input", invalidateReturn);
+
+    function updateReturnProduct() {
+      const item = catalog.get(byId("returnProduct").value);
+      byId("selectedProduct").hidden = !item;
+      if (item) {
+        byId("selectedProductPhoto").src = item.photo;
+        byId("selectedProductPhoto").alt = item.alt;
+        byId("selectedProductName").textContent = item.name;
+      }
+    }
+    byId("returnProduct").addEventListener("change", updateReturnProduct);
+
+    function updateReturnReason() {
+      const special = supportReview(byId("returnReason").value);
+      byId("standardConditions").disabled = special;
+      byId("standardConditions").hidden = special;
+      byId("reasonHelp").textContent = special ?
+        "Support review: include proof and a photo. Staff will assess the issue and provide instructions." :
+        "Standard returns must meet all requirements below.";
+    }
+    byId("returnReason").addEventListener("change", updateReturnReason);
+    byId("deliveryDate").max = todayISO();
+    byId("deliveryDate").addEventListener("focus", () => { byId("deliveryDate").max = todayISO(); });
+
+    // NEW V2: files are checked locally. Object URLs are released when replaced.
+    function clearPhoto() {
+      photoPreview.onload = null;
+      photoPreview.onerror = null;
+      photoPreview.removeAttribute("src");
+      photoPreview.hidden = true;
+      if (photoURL) URL.revokeObjectURL(photoURL);
+      photoURL = "";
+      photoReady = false;
+    }
+    byId("receiptFile").addEventListener("change", () => {
+      const error = fileProblem(byId("receiptFile").files[0], false);
+      byId("receiptFile").setCustomValidity(error);
+      byId("returnFeedback").textContent = error;
+    });
+    byId("itemPhoto").addEventListener("change", () => {
+      clearPhoto();
+      const input = byId("itemPhoto");
+      const file = input.files[0];
+      const error = fileProblem(file, true);
+      input.setCustomValidity(error);
+      if (error) { byId("returnFeedback").textContent = error; return; }
+      const url = URL.createObjectURL(file);
+      photoURL = url;
+      photoPreview.onload = () => {
+        if (photoURL !== url) return;
+        photoReady = true;
+        input.setCustomValidity("");
+      };
+      photoPreview.onerror = () => {
+        if (photoURL !== url) return;
+        clearPhoto();
+        input.setCustomValidity("This image could not be read. Choose another JPG or PNG.");
+        byId("returnFeedback").textContent = input.validationMessage;
+      };
+      photoPreview.src = url;
+      photoPreview.hidden = false;
+    });
+
+    returnForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      invalidateReturn();
+      const data = { photoReady };
+      for (const id of ["customerName", "customerEmail", "orderNumber", "returnProduct", "deliveryDate", "returnReason", "returnDetails"])
+        data[id] = byId(id).value;
+      for (const id of ["purchasedQuantity", "returnQuantity"]) data[id] = Number(byId(id).value);
+      for (const id of ["unused", "packaging", "complete", "confirmDetails"]) data[id] = byId(id).checked;
+      data.receiptFile = byId("receiptFile").files[0];
+      data.itemPhoto = byId("itemPhoto").files[0];
+      const problem = returnProblem(data, todayISO());
+      if (problem) {
+        byId("returnFeedback").textContent = problem.message;
+        byId(problem.field).setCustomValidity(problem.message);
+        byId(problem.field).reportValidity();
+        byId(problem.field).focus();
+        return;
+      }
+      const item = catalog.get(data.returnProduct);
+      if (!item) return;
+      const special = supportReview(data.returnReason);
+      byId("returnSummary").textContent = [
+        "MAPLE & MAIN — RETURN / REFUND REQUEST DRAFT", "Not submitted or approved.",
+        `Review route: ${special ? "Damaged / incorrect item support" : "Standard return"}`,
+        `Customer: ${data.customerName.trim()}`, `Purchase email: ${data.customerEmail.trim()}`,
+        `Order number: ${data.orderNumber.trim()}`, `Item: ${item.name} (${data.returnProduct})`,
+        `Quantity purchased: ${data.purchasedQuantity}`, `Quantity to return: ${data.returnQuantity}`,
+        `Delivery date: ${data.deliveryDate}`, `Reason: ${byId("returnReason").selectedOptions[0].text}`,
+        `Details: ${data.returnDetails.trim()}`,
+        special ? "Condition and packaging require staff assessment." :
+          "Customer confirms: unused, original packaging, all original tags and accessories.",
+        `Receipt to attach: ${data.receiptFile.name}`, `Photo to attach: ${data.itemPhoto.name}`,
+        "Files are NOT embedded in this summary. Attach both originals separately.",
+        "Staff must verify the order, quantities, evidence, and eligibility.",
+        "Wait for written approval and return instructions before shipping.",
+        "Estimated request review: 3–5 business days.",
+        "Estimated refund processing: 5–7 business days after receipt and inspection."
+      ].join("\n");
+      byId("returnResult").hidden = false;
+      byId("returnFeedback").textContent = "Required information is complete. Your draft is ready for staff review.";
+    });
+    byId("downloadReturn").addEventListener("click", () =>
+      downloadText("maple-and-main-refund-request.txt", byId("returnSummary").textContent));
+    returnForm.addEventListener("reset", () => {
+      setTimeout(() => {
+        clearPhoto();
+        invalidateReturn();
+        updateReturnProduct();
+        updateReturnReason();
+        refreshTextCounters();
+        byId("deliveryDate").max = todayISO();
+      }, 0);
+    });
+  </script>
+</body>
+</html>

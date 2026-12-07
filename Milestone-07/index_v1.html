@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn how Maple & Main processes customer orders and returns, including current processing times and contact information.">
+  <title>Orders &amp; Returns | Maple &amp; Main</title>
+
+  <!-- Bootstrap provides the responsive grid, navigation, and utility classes. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous">
+
+  <!-- Custom styles stay in this file so there is no separate stylesheet. -->
+  <style>
+    :root {
+      --ink: #203d35;
+      --muted: #576660;
+      --paper: #faf8f3;
+      --line: #dce3dc;
+      --sage: #e9f0e7;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--ink); }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { line-height: 1.7; }
+    a { color: var(--ink); text-underline-offset: 4px; }
+    a:hover { color: #356c56; }
+    section, footer { scroll-margin-top: 5.5rem; }
+    :focus-visible { outline: 3px solid #a65a16; outline-offset: 4px; }
+    .skip-link { z-index: 1100; }
+    .text-muted-custom { color: var(--muted); }
+    .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .16em; }
+    .section-space { padding-block: 4.5rem; }
+
+    /* Navigation remains available while customers scroll. */
+    .navbar { background: #fff; border-bottom: 1px solid var(--line); }
+    .navbar-brand { color: var(--ink); font-family: Georgia, serif; font-weight: 700; }
+    .brand-mark {
+      display: inline-grid; place-items: center;
+      width: 34px; height: 34px; margin-right: .5rem;
+      background: var(--ink); color: #fff; border-radius: 50%;
+      font-family: Georgia, serif; font-size: 1rem;
+    }
+    .nav-link { color: var(--ink); font-weight: 500; }
+    .nav-link:hover { text-decoration: underline; }
+
+    /* Hero typography and the customer preparation card. */
+    .hero { padding-block: 5rem; }
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+      line-height: 1.08; letter-spacing: -.04em;
+    }
+    .hero h1 em { color: #53745d; font-weight: 400; }
+    .hero .lead { max-width: 35rem; }
+    .btn-brand {
+      --bs-btn-color: #fff; --bs-btn-bg: #203d35;
+      --bs-btn-border-color: #203d35;
+      --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #31594a;
+      --bs-btn-hover-border-color: #31594a;
+      --bs-btn-active-color: #fff; --bs-btn-active-bg: #183027;
+      --bs-btn-active-border-color: #183027;
+      padding: .8rem 1.25rem;
+    }
+    .receipt-card { background: var(--sage); border: 1px solid #d3dfd0; border-radius: 1rem; }
+    .receipt-card li { padding-block: .8rem; border-bottom: 1px solid #cbd8c8; }
+    .receipt-card li:last-child { border-bottom: 0; }
+    .item-number { display: inline-block; width: 2rem; color: #52664f; font-size: .85rem; }
+
+    /* Process cards stack on small screens using Bootstrap columns. */
+    .about-section { background: #fff; border-block: 1px solid var(--line); }
+    .process-card { height: 100%; padding: 2rem; border: 1px solid var(--line); border-radius: .75rem; }
+    .process-card ol { padding-left: 1.25rem; margin-bottom: 0; }
+    .process-card li + li { margin-top: .8rem; }
+    .step-label { color: #526b58; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+    .notice { background: #fff4df; border-left: 4px solid #a66d27; border-radius: .25rem; }
+    .info-card { height: 100%; background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: 1.75rem; }
+    .time-estimate { font-family: Georgia, serif; font-size: 1.8rem; }
+
+    /* Contact links and the footer use a contrasting background. */
+    footer { background: var(--ink); color: #fff; }
+    footer a { color: #fff; overflow-wrap: anywhere; }
+    footer a:hover { color: #d5e7cd; }
+    footer .subtle { color: #d1ddd5; }
+    footer hr { border-color: #adc2b6; }
+
+    @media (max-width: 767.98px) {
+      .hero, .section-space { padding-block: 3rem; }
+      .process-card { padding: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- A keyboard-accessible link lets visitors skip repeated navigation. -->
+  <a class="skip-link visually-hidden-focusable position-fixed top-0 start-0 bg-white p-3"
+     href="#main-content">Skip to main content</a>
+
+  <!-- 1. Navigation: each link points to a section on this page. -->
+  <nav class="navbar navbar-expand-md sticky-top py-3" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">M</span>Maple &amp; Main
+      </a>
+      <button class="navbar-toggler" type="button"
+              data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false"
+              aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto gap-md-4 pt-3 pt-md-0">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- 2. Hero: introduces the retailer and its basic customer process. -->
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <p class="eyebrow mb-3">EVERYDAY GOODS. EVERYDAY SUPPORT.</p>
+            <h1 id="hero-title" class="mb-4">Orders &amp; returns,<br><em>explained.</em></h1>
+            <p class="lead text-muted-custom mb-4">
+              Maple &amp; Main brings useful, thoughtfully chosen home goods to your
+              everyday life. Find out how we process your purchase, send shipping
+              updates, and help you return an item.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-4">
+              <a class="btn btn-brand" href="#about">View the process</a>
+              <a class="fw-semibold" href="#updates">Current information <span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <aside class="receipt-card p-4 p-md-5" aria-labelledby="receipt-title">
+              <p class="eyebrow mb-3">BEFORE YOU CONTACT US</p>
+              <h2 id="receipt-title" class="h4 mb-3">Keep your receipt handy.</h2>
+              <p class="text-muted-custom">Our support team will ask for these details when reviewing your request.</p>
+              <ul class="list-unstyled mb-0">
+                <li><span class="item-number" aria-hidden="true">01</span> Your order or receipt number</li>
+                <li><span class="item-number" aria-hidden="true">02</span> The item name and quantity</li>
+                <li><span class="item-number" aria-hidden="true">03</span> Your name and email address</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. About: identifies customers and describes the current manual workflow. -->
+    <section id="about" class="about-section section-space" aria-labelledby="about-title">
+      <div class="container">
+        <p class="eyebrow mb-2">FROM PURCHASE TO FOLLOW-UP</p>
+        <h2 id="about-title" class="display-6 fw-semibold mb-3">About the Process</h2>
+        <p class="text-muted-custom mb-4 col-lg-9">
+          This process is for customers who purchase our products and need to
+          understand their order status or request a return. Our team checks
+          orders and return requests manually, then sends updates by email.
+        </p>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <article class="process-card">
+              <p class="step-label mb-2">01 / ORDERS</p>
+              <h3 class="h4 mb-4">From checkout to your door</h3>
+              <ol>
+                <li><strong>Place your order.</strong> Complete checkout and keep the confirmation email with your order number.</li>
+                <li><strong>Wait for review.</strong> Staff check payment and stock availability before preparing your items.</li>
+                <li><strong>Receive a shipping email.</strong> We send tracking information after dispatch. Contact support if you need an update before then.</li>
+              </ol>
+            </article>
+          </div>
+          <div class="col-md-6">
+            <article class="process-card">
+              <p class="step-label mb-2">02 / RETURNS</p>
+              <h3 class="h4 mb-4">When something is not quite right</h3>
+              <ol>
+                <li><strong>Email support.</strong> Include your order number, name, email address, item, quantity, and reason for the return.</li>
+                <li><strong>Wait for approval.</strong> Staff locate your original purchase and check return eligibility before emailing instructions.</li>
+                <li><strong>Send the approved return.</strong> Include a paper note with your name and order number again. We inspect the item before issuing a refund.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+        <div class="notice p-4 mt-4">
+          <h3 class="h6 fw-bold">Why there is a wait &mdash; and repeated information</h3>
+          <p class="mb-0">
+            Orders and returns are kept in separate records. Staff manually match
+            each request to the original purchase, which slows processing. You
+            must provide some details again even though you already entered them
+            at checkout. Updates are sent by email rather than shown instantly.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Current information: example store estimates and return guidelines. -->
+    <section id="updates" class="section-space" aria-labelledby="updates-title">
+      <div class="container">
+        <p class="eyebrow mb-2">WHAT TO EXPECT</p>
+        <h2 id="updates-title" class="display-6 fw-semibold mb-3">Current Information</h2>
+        <p class="text-muted-custom mb-4">Please allow time for manual review. Business days are Monday through Friday, excluding holidays.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Order processing</h3>
+              <p class="time-estimate mb-2">2&ndash;3 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time before dispatch. Shipping transit time is additional and depends on your delivery location.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Return request review</h3>
+              <p class="time-estimate mb-2">3&ndash;5 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time for an email response. Wait for approval and return instructions before sending your item.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="info-card">
+              <h3 class="h6 fw-bold">Refund processing</h3>
+              <p class="time-estimate mb-2">5&ndash;7 business days</p>
+              <p class="text-muted-custom mb-0">Estimated time to issue a refund after receiving and inspecting an approved return. Your bank may need additional time.</p>
+            </article>
+          </div>
+        </div>
+        <p class="mt-4 mb-0 text-muted-custom">
+          <strong>Return guidelines:</strong> Request a return within 30 days of
+          delivery. Items must be unused, in their original packaging, and
+          accompanied by proof of purchase. For damaged or incorrect items,
+          contact support for instructions.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Contact and footer: example contact details for this fictional store. -->
+  <footer id="contact" class="pt-5 pb-4" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <div class="col-md-6">
+          <p class="eyebrow subtle mb-2">WE ARE HERE TO HELP</p>
+          <h2 id="contact-title" class="h3">Contact customer care</h2>
+          <p class="subtle mb-0">Have your order number ready so we can locate your purchase.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a class="fw-semibold" href="mailto:support@mapleandmain.example">support@mapleandmain.example</a>
+          <p class="subtle mt-2 mb-0">Monday&ndash;Friday, 9 a.m.&ndash;5 p.m. Mountain Time</p>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2 small">
+        <p class="mb-0">&copy; <span id="year">2026</span> Maple &amp; Main</p>
+        <a href="#home">Back to top <span aria-hidden="true">&uarr;</span></a>
+      </div>
+      <p class="small subtle mt-3 mb-0">Classroom demonstration. Fictional retailer; contact details, policies, and processing times are examples.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap's client-side bundle enables the mobile navigation menu. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+          crossorigin="anonymous"></script>
+
+  <!-- 6. Client-side JavaScript: update the year and close mobile navigation. -->
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const navigation = document.getElementById("mainNav");
+    const menuButton = document.querySelector(".navbar-toggler");
+
+    navigation.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (window.bootstrap && navigation.classList.contains("show")) {
+          bootstrap.Collapse.getOrCreateInstance(navigation, { toggle: false }).hide();
+          menuButton.focus({ preventScroll: true });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
