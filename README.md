@@ -4,16 +4,7 @@
 ## Project Overview
 **Course:** IS 3060 – Fall 2026  
 **University:** University of Utah  
-**Project Track:** [Insert selected track]  
-**Team Members:** [Insert names]
-
-## Business Problem
-[Describe the specific business problem facing WOC,
-who it affects, and why it needs to be addressed.]
-
-## Executive Recommendation
-[Summarize your team's proposed solution and its
-expected business benefits.]
+**Team Members:** Alexander LoPresti, Eli Manzanares
 
 ## Project Milestones
 
@@ -32,10 +23,3 @@ expected business benefits.]
 | [Milestone 10](./Milestone-10/) | AI-assisted prototype |
 | [Milestone 11](./Milestone-11/) | Lab 11 deliverables |
 | [Milestone 12](./Milestone-12/) | Implementation roadmap |
-
-## Expected Business Impact
-[Explain the anticipated improvements in cost,
-efficiency, revenue, customer experience, or risk.]
-
-## Final Presentation
-[Executive Consulting Presentation](./Final-Presentation/)
